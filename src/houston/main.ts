@@ -319,9 +319,16 @@ function setCap(i: number) {
   }, 180);
 }
 const biz = $<HTMLInputElement>('biz');
+/** Close the phone keyboard and replay the story with the new name. */
+function showMe() {
+  biz.blur();
+  t0 = performance.now();
+  lastCap = -1;
+}
 biz.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') biz.blur(); // close the phone keyboard
+  if (e.key === 'Enter') showMe();
 });
+$('go').addEventListener('click', showMe);
 const cta = $<HTMLAnchorElement>('cta');
 const st = {
   rank: document.querySelector('#sRank b') as HTMLElement,
@@ -337,7 +344,10 @@ $('replay').addEventListener('click', () => {
 /* drag to turn */
 let yawOffset = 0;
 let drag: { x: number; y: number } | null = null;
-renderer.domElement.addEventListener('pointerdown', (e) => (drag = { x: e.clientX, y: yawOffset }));
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  biz.blur(); // tapping the map also closes the keyboard
+  drag = { x: e.clientX, y: yawOffset };
+});
 addEventListener('pointermove', (e) => {
   if (drag) yawOffset = drag.y + (e.clientX - drag.x) * 0.006;
 });
