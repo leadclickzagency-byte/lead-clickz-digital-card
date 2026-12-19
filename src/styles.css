@@ -689,6 +689,42 @@ a {
   filter: drop-shadow(0 0 6px rgba(20, 120, 255, 0.75));
 }
 
+.review {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: #fff;
+  color: #1f1f1f;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms;
+}
+.review__g {
+  flex: none;
+}
+.review__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.review__text strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.review__stars {
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: #fbbc05;
+}
+.review:hover {
+  box-shadow: 0 8px 24px rgba(251, 188, 5, 0.3);
+}
+.review:active {
+  transform: scale(0.97);
+}
+
 .sites {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

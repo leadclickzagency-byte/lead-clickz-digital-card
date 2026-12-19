@@ -17,6 +17,9 @@ const PRO: LeadClickzSite = { label: 'Pro', blurb: 'Home services', url: 'https:
 const OCTANE: LeadClickzSite = { label: 'Octane', blurb: 'Auto shops', url: 'https://leadclickz.com/octane', logo: asset('/brand/products/octane.webp') };
 const STUDIO: LeadClickzSite = { label: 'Studio', blurb: 'Artists & studios', url: 'https://leadclickz.com/studio', logo: asset('/brand/products/studio.webp') };
 
+/** Lead Clickz's Google Business Profile review link (from "Ask for reviews" → Copy link). */
+export const GOOGLE_REVIEW_URL = 'https://g.page/r/CcDLm5VUAjcQEBM/review';
+
 /** Lead Clickz products, linked from every card. */
 export const leadClickzSites: LeadClickzSite[] = [PRO, OCTANE, STUDIO];
 
