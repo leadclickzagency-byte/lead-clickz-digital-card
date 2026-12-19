@@ -17,6 +17,7 @@
       .top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;display:flex;flex-direction:column;gap:10px;z-index:5;pointer-events:none}
       .bar{display:flex;align-items:center;gap:8px;pointer-events:auto}
       .bar label{font-size:13px;color:#fff;white-space:nowrap;text-shadow:0 1px 4px #000}
+      .bar input::placeholder{color:#c9d4e2}
       .bar input{flex:1;font:inherit;font-size:16px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(10,14,22,.55);backdrop-filter:blur(8px);color:var(--ink);outline:none}
       .bar input:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.3)}
       #caption{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 72px);text-align:center;font-weight:800;font-size:clamp(24px,6.4vw,40px);line-height:1.08;text-shadow:0 2px 16px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.6);z-index:4;pointer-events:none;transition:opacity .4s}
@@ -49,7 +50,7 @@
     <div id="stage"></div>
     <div id="load">Flying to Houston…</div>
     <div class="top">
-      <div class="bar"><label for="biz">Business</label><input id="biz" value="Your Shop" maxlength="28" autocomplete="off" /></div>
+      <div class="bar"><label for="biz">Business</label><input id="biz" placeholder="Type your business name" maxlength="28" autocomplete="off" enterkeyhint="done" /></div>
     </div>
     <div id="caption"></div>
     <div id="labels"></div>

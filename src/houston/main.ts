@@ -319,6 +319,9 @@ function setCap(i: number) {
   }, 180);
 }
 const biz = $<HTMLInputElement>('biz');
+biz.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') biz.blur(); // close the phone keyboard
+});
 const cta = $<HTMLAnchorElement>('cta');
 const st = {
   rank: document.querySelector('#sRank b') as HTMLElement,
