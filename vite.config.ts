@@ -41,6 +41,10 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2022',
     rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, 'index.html'),
+        houston: path.resolve(import.meta.dirname, 'houston.html'),
+      },
       output: {
         manualChunks: {
           three: ['three'],

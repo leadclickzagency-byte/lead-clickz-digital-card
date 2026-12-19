@@ -12,6 +12,7 @@
     "voice": "node scripts/generate-sparc-voice.mjs"
   },
   "dependencies": {
+    "3d-tiles-renderer": "^0.5.5",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "three": "0.186.1",
