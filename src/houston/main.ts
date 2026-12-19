@@ -46,7 +46,7 @@ const scenes: [number, string, string][] = [
   [0, 'This is Houston on Google', 'Customers call the top 3'],
   [5.6, 'You’re buried at #7', 'Most calls go to someone else'],
   [STRIKE - 0.6, 'Now add Lead Clickz', ''],
-  [RISE + 0.6, 'Lead Clickz is working', 'Reviews, ranking and calls stack up'],
+  [RISE + 0.6, 'Lead Clickz is working', 'Reviews, calls and sales stack up'],
   [RISE + 6.4, 'You’re #1 in Houston', ''],
 ];
 
@@ -205,11 +205,65 @@ const starGeo = new THREE.ShapeGeometry(
   })(),
 );
 const starMat = new THREE.MeshBasicMaterial({ color: 0xffc21a, side: THREE.DoubleSide, fog: false });
-const stars = Array.from({ length: 14 }, (_, i) => {
+const stars = Array.from({ length: 24 }, (_, i) => {
   const m = new THREE.Mesh(starGeo, starMat);
   m.visible = false;
   scene.add(m);
-  return { m, a: (i / 14) * Math.PI * 2 + Math.random() * 0.4, d: i / 14 };
+  return { m, a: (i / 24) * Math.PI * 2 + Math.random() * 0.4, d: i / 24 };
+});
+
+/* money: dollar bills and gold coins pour into the client's business */
+function moneyTex(kind: 'bill' | 'coin') {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = kind === 'bill' ? 128 : 256;
+  const g = c.getContext('2d')!;
+  if (kind === 'bill') {
+    g.fillStyle = '#2f7d32';
+    g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = '#b9e6a8';
+    g.lineWidth = 8;
+    g.strokeRect(10, 10, 236, 108);
+    g.fillStyle = '#d8f5c8';
+    g.beginPath();
+    g.ellipse(128, 64, 38, 44, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = '#1b5e20';
+    g.font = 'bold 72px Inter, sans-serif';
+  } else {
+    const r = g.createRadialGradient(100, 90, 20, 128, 128, 128);
+    r.addColorStop(0, '#fff3b0');
+    r.addColorStop(0.6, '#f5b800');
+    r.addColorStop(1, '#b07800');
+    g.fillStyle = r;
+    g.beginPath();
+    g.arc(128, 128, 124, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#8a5d00';
+    g.lineWidth = 10;
+    g.beginPath();
+    g.arc(128, 128, 100, 0, Math.PI * 2);
+    g.stroke();
+    g.fillStyle = '#7a5200';
+    g.font = 'bold 150px Inter, sans-serif';
+  }
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('$', 128, kind === 'bill' ? 68 : 136);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const billMat = new THREE.MeshBasicMaterial({ map: moneyTex('bill'), side: THREE.DoubleSide, fog: false });
+const coinMat = new THREE.MeshBasicMaterial({ map: moneyTex('coin'), side: THREE.DoubleSide, fog: false, transparent: true });
+const billGeo = new THREE.PlaneGeometry(110, 55);
+const coinGeo = new THREE.CircleGeometry(30, 32);
+const money = Array.from({ length: 36 }, (_, i) => {
+  const bill = i % 3 !== 0;
+  const m = new THREE.Mesh(bill ? billGeo : coinGeo, bill ? billMat : coinMat);
+  m.visible = false;
+  scene.add(m);
+  return { m, bill, a: Math.random() * Math.PI * 2, d: i / 36, spin: 2 + Math.random() * 4, r0: 700 + Math.random() * 500 };
 });
 
 /* lightning strike: jagged tubes, rebuilt every few frames while it flickers */
@@ -335,6 +389,7 @@ const st = {
   rev: document.querySelector('#sRev b') as HTMLElement,
   revs: document.querySelector('#sRev span') as HTMLElement,
   calls: document.querySelector('#sCalls b') as HTMLElement,
+  cash: document.querySelector('#sCash b') as HTMLElement,
 };
 $('replay').addEventListener('click', () => {
   t0 = performance.now();
@@ -472,6 +527,21 @@ function frame(now: number) {
       s.m.scale.setScalar(2 * (1 - k * 0.5));
       s.m.lookAt(camera.position);
     });
+    money.forEach((c) => {
+      const k = (t - RISE - 1.6 - c.d * 5.2) / 1.4;
+      c.m.visible = k > 0 && k < 1;
+      if (!c.m.visible) return;
+      const e = ease(k);
+      const r = lerp(c.r0, 40, e);
+      const ang2 = c.a + e * 2.2; // swirl in
+      c.m.position.set(youPos.x + Math.cos(ang2) * r, youPos.y + lerp(900, 40, e) + Math.sin(k * Math.PI) * 160, youPos.z + Math.sin(ang2) * r);
+      if (c.bill) c.m.rotation.set(now / 400 + c.spin, now / 300 * c.spin, Math.sin(now / 200 + c.spin) * 0.8);
+      else {
+        c.m.lookAt(camera.position);
+        c.m.rotateY((now / 1000) * c.spin);
+      }
+      c.m.scale.setScalar(1.6 * (1 - k * 0.45));
+    });
     callRings.forEach((m, i) => fadeRipple(m, t > RISE + 1.5 ? (t * 0.9 + i * 0.5) % 1 : -1, 6));
 
     const rank = Math.round(lerp(7, 1, ease((t - RISE - 0.4) / 5.2)));
@@ -482,6 +552,9 @@ function frame(now: number) {
     st.rev.textContent = `${rating.toFixed(1)}★`;
     st.revs.textContent = `${reviews} reviews`;
     st.calls.textContent = String(calls);
+    const cash = Math.round(lerp(4.8, 27.6, ease((t - RISE - 1.6) / 5)) * 10) / 10;
+    st.cash.textContent = `$${cash.toFixed(1)}k`;
+    $('sCash').classList.toggle('up', t > RISE + 1.6);
     $('sRank').classList.toggle('up', grow > 0.05);
     $('sRev').classList.toggle('up', grow > 0.05);
     $('sCalls').classList.toggle('up', t > RISE + 1.5);

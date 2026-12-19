@@ -34,10 +34,11 @@
       .rank{display:inline-block;min-width:22px;text-align:center;margin-right:5px;padding:0 5px;border-radius:6px;background:#eceff4;font-weight:800}
       .you .rank{background:#fff;color:#0558c4}
       .hud{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;display:flex;flex-direction:column;gap:10px}
-      .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-      .stat{padding:10px 8px;border-radius:14px;background:rgba(10,14,22,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);text-align:center}
-      .stat b{display:block;font-size:22px;font-weight:800;line-height:1.1}
-      .stat span{font-size:11.5px;color:var(--muted)}
+      .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+      .stat{padding:9px 4px;border-radius:14px;background:rgba(10,14,22,.6);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);text-align:center}
+      .stat b{display:block;font-size:20px;font-weight:800;line-height:1.1}
+      .stat span{font-size:10.5px;color:var(--muted);line-height:1.2;display:block}
+      #sCash.up b{color:#7cf29a}
       .stat.up b{color:var(--cyan)}
       .ctas{display:flex;gap:8px}
       .cta{flex:1;min-height:50px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:16px;color:#fff;background:linear-gradient(180deg,#1a8bff,#0263d1);box-shadow:0 8px 24px rgba(2,123,255,.45);cursor:pointer;opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s;pointer-events:none;text-decoration:none;display:grid;place-items:center}
@@ -52,7 +53,7 @@
     <div id="stage"></div>
     <div id="load">Flying to Houston…</div>
     <div class="top">
-      <div class="bar"><label for="biz">Business</label><input id="biz" placeholder="Type your business name" maxlength="28" autocomplete="off" enterkeyhint="go" /><button id="go" type="button">Show me</button></div>
+      <div class="bar"><label for="biz">Business</label><input id="biz" placeholder="Your business name" maxlength="28" autocomplete="off" enterkeyhint="go" /><button id="go" type="button">Show me</button></div>
     </div>
     <div id="caption"></div>
     <div id="labels"></div>
@@ -61,6 +62,7 @@
         <div class="stat" id="sRank"><b>#7</b><span>Google Maps rank</span></div>
         <div class="stat" id="sRev"><b>3.9★</b><span>12 reviews</span></div>
         <div class="stat" id="sCalls"><b>9</b><span>calls / month</span></div>
+        <div class="stat" id="sCash"><b>$4.8k</b><span>sales / month</span></div>
       </div>
       <div class="ctas">
         <a class="cta" id="cta" href="https://leadclickz.com/" target="_blank" rel="noreferrer">Book a free strategy call</a>
