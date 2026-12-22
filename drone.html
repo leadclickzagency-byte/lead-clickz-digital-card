@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Your shop on the map · Houston</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <style>
+      :root{--ink:#fff;--muted:rgba(255,255,255,.72);--blue:#027bff;--cyan:#22d3ee}
+      *{box-sizing:border-box;min-width:0}
+      html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+      video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+      /* light grade so text reads over the sky without looking processed */
+      .shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 62%,rgba(0,0,0,.55) 100%)}
+      .top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 12px) 14px 0;z-index:5}
+      .bar{display:flex;gap:8px}
+      .bar input{flex:1;font:inherit;font-size:16px;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(20,22,26,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;outline:none}
+      .bar input::placeholder{color:rgba(255,255,255,.75)}
+      .bar input:focus-visible{border-color:#fff}
+      #go{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:var(--blue);cursor:pointer}
+      #caption{margin-top:16px;text-align:center;font-weight:700;font-size:clamp(22px,6vw,34px);line-height:1.1;letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,0,0,.55);transition:opacity .45s}
+      #caption small{display:block;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);margin-top:6px;letter-spacing:0}
+
+      /* Google Maps-style pins */
+      #pins{position:fixed;inset:0;pointer-events:none;z-index:3}
+      .pin{position:absolute;left:0;top:0;will-change:transform,opacity;transition:opacity .35s}
+      .pin svg.mk{display:block;width:26px;height:38px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));transform-origin:50% 100%}
+      .pin .shadow{position:absolute;left:50%;top:100%;width:16px;height:5px;margin:-3px 0 0 -8px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(1.5px)}
+      .pin .tag{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#202124;border-radius:8px;padding:4px 8px 4px 6px;font-size:11.5px;font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:opacity .35s}
+      .pin .tag b{font-weight:600}
+      .pin .tag .r{display:inline-block;min-width:18px;margin-right:5px;padding:0 4px;border-radius:5px;background:#f1f3f4;font-weight:700;text-align:center}
+      .pin .tag .st{color:#e37400;font-weight:600}
+      .pin.you{z-index:2}
+      .pin.you svg.mk{width:34px;height:50px}
+      .pin.you .tag{bottom:56px;font-size:12.5px;padding:6px 10px 6px 7px}
+      .pin.you.lc .tag{background:#fff;box-shadow:0 0 0 2px var(--blue),0 4px 14px rgba(2,123,255,.45)}
+      .pin.you.lc .tag .r{background:var(--blue);color:#fff}
+      .pin .pw{display:none;margin-top:2px;font-size:10.5px;font-weight:700;color:var(--blue)}
+      .pin.you.lc .pw{display:block}
+      .pin.dim .tag{opacity:.55}
+      .pulse{position:absolute;left:50%;top:100%;width:20px;height:8px;margin:-4px 0 0 -10px;border-radius:50%;border:2px solid var(--cyan);opacity:0}
+      .lc .pulse{animation:pulse 1.8s ease-out infinite}
+      .lc .pulse.p2{animation-delay:.9s}
+      @keyframes pulse{0%{transform:scale(1);opacity:.9}100%{transform:scale(7);opacity:0}}
+      .zap{position:absolute;left:50%;top:-6px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(34,211,238,.6) 35%,rgba(2,123,255,0) 70%);opacity:0;pointer-events:none}
+      .zap.on{animation:zap .7s ease-out}
+      @keyframes zap{0%{opacity:0;transform:scale(.3)}15%{opacity:1}100%{opacity:0;transform:scale(2.4)}}
+
+      .hud{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:5;display:flex;flex-direction:column;gap:10px}
+      .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+      .stat{padding:9px 4px 8px;border-radius:14px;background:rgba(20,22,26,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);text-align:center}
+      .stat b{display:block;font-size:19px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+      .stat span{display:block;font-size:10.5px;color:var(--muted);line-height:1.2}
+      .stat.up b{color:#8be9ff}
+      #sCash.up b{color:#8df0a8}
+      .ctas{display:flex;gap:8px}
+      .cta{flex:1;min-height:50px;border-radius:16px;font-weight:700;font-size:16px;color:#fff;background:var(--blue);box-shadow:0 6px 20px rgba(2,123,255,.45);text-decoration:none;display:grid;place-items:center;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s;pointer-events:none}
+      .cta.show{opacity:1;transform:none;pointer-events:auto}
+      .ghost{flex:none;width:52px;min-height:50px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:rgba(20,22,26,.5);color:#fff;font:inherit;font-size:20px;cursor:pointer}
+      .note{font-size:10.5px;color:rgba(255,255,255,.75);text-align:center}
+      #tap{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:rgba(0,0,0,.35);font-weight:700;font-size:18px;border:0;color:#fff;font-family:inherit}
+      @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    </style>
+  </head>
+  <body>
+    <video id="v" src="/houston-drone.mp4" poster="/houston-drone-poster.jpg" muted playsinline autoplay preload="auto"></video>
+    <div class="shade"></div>
+    <div id="pins"></div>
+    <div class="top">
+      <div class="bar"><input id="biz" placeholder="Your business name" maxlength="28" autocomplete="off" enterkeyhint="go" /><button id="go" type="button">Show me</button></div>
+      <div id="caption"></div>
+    </div>
+    <div class="hud">
+      <div class="stats">
+        <div class="stat" id="sRank"><b>#7</b><span>Google Maps rank</span></div>
+        <div class="stat" id="sRev"><b>3.9★</b><span>12 reviews</span></div>
+        <div class="stat" id="sCalls"><b>9</b><span>calls / month</span></div>
+        <div class="stat" id="sCash"><b>$4.8k</b><span>sales / month</span></div>
+      </div>
+      <div class="ctas">
+        <a class="cta" id="cta" href="https://leadclickz.com/" target="_blank" rel="noreferrer">Book a free strategy call</a>
+        <button class="ghost" id="replay" type="button" aria-label="Replay">↻</button>
+      </div>
+      <div class="note">Real drone footage of Houston · competitor names and numbers are illustrative</div>
+    </div>
+    <button id="tap" type="button">Tap to play</button>
+    <script type="module" src="/src/drone/main.ts"></script>
+  </body>
+</html>

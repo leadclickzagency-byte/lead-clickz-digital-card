@@ -44,6 +44,7 @@ export default defineConfig({
       input: {
         main: path.resolve(import.meta.dirname, 'index.html'),
         houston: path.resolve(import.meta.dirname, 'houston.html'),
+        drone: path.resolve(import.meta.dirname, 'drone.html'),
       },
       output: {
         manualChunks: {
